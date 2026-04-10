@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>OOP Practice Papers — Complete Solutions</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Times New Roman',serif;font-size:13pt;color:#111;background:#fff;padding:36px 52px;line-height:1.65}
+  h1{font-size:16pt;text-align:center;font-weight:bold;margin-bottom:4px}
+  .subtitle{text-align:center;font-size:12pt;color:#555;margin-bottom:24px}
+  .paper-head{background:#1a3a6b;color:#fff;font-size:14pt;font-weight:bold;padding:8px 16px;margin:28px 0 14px;border-radius:4px}
+  .ablock{border:1px solid #ccc;border-left:5px solid #1a3a6b;padding:14px 20px;margin:14px 0;border-radius:0 5px 5px 0}
+  .ablock h3{font-size:13pt;color:#1a3a6b;margin-bottom:10px}
+  .step{font-weight:bold;color:#444;margin:10px 0 4px;font-size:12.5pt}
+  pre{font-family:'Courier New',monospace;font-size:10.5pt;background:#f5f5f5;border:1px solid #ddd;padding:10px 14px;margin:8px 0;line-height:1.5;white-space:pre-wrap}
+  .result{background:#e8f5e9;border:1.5px solid #2e7d32;border-radius:4px;padding:7px 16px;margin:10px 0;font-weight:bold}
+  .note{background:#fff8e1;border-left:4px solid #f9a825;padding:6px 14px;margin:8px 0;font-size:12pt}
+  code{font-family:'Courier New',monospace;font-size:11pt;background:#f5f5f5;padding:1px 4px;border-radius:3px}
+  ul,ol{margin:6px 0 6px 28px}
+  li{margin:3px 0}
+  .paper-sep{border:3px double #000;margin:36px 0}
+  table.tf{border-collapse:collapse;margin:8px 0;font-size:12pt}
+  table.tf th{background:#1a3a6b;color:#fff;padding:5px 14px}
+  table.tf td{border:1px solid #ccc;padding:4px 14px}
+</style>
+</head>
+<body>
+
+<h1>Object Oriented Programming — Practice Papers</h1>
+<p class="subtitle">Complete Solutions — Sets 1, 2, and 3</p>
+
+
+<!-- ══════════════════════════════════════════════
+     PAPER 1 SOLUTIONS
+══════════════════════════════════════════════ -->
+<div class="paper-head">PAPER 1 (Set 1) — Solutions</div>
+
+<div class="ablock">
+<h3>Q1(a) — Class Identification and Variables</h3>
+<div class="step">Classes and Relationships:</div>
+<ul>
+  <li><code>Passenger</code> — standalone data class</li>
+  <li><code>CrewMember</code> — standalone data class</li>
+  <li><code>Flight</code> — has-a array of <code>Passenger*</code> and <code>CrewMember*</code> (aggregation/composition)</li>
+  <li><code>FlightCategory</code> — base class (abstract concept); has-a array of <code>Flight*</code></li>
+  <li><code>Domestic</code>, <code>International</code>, <code>Charter</code> — inherit from <code>FlightCategory</code></li>
+</ul>
+<pre>
+class Passenger {
+    int   passengerID;
+    char  name[50];
+    char  ticketClass[20];  // "Economy", "Business", "First Class"
+    float ticketPrice;
+};
+
+class CrewMember {
+    int   staffID;
+    char  name[50];
+    float hoursWorked;
+    float hourlyRate;
+};
+
+class Flight {
+    char        flightNumber[5];   // 4-char code + null
+    char        source[30];
+    char        destination[30];
+    char        departureTime[10];
+    Passenger** passengers;        // dynamic array
+    int         passengerCount;
+    int         maxPassengers;
+    CrewMember** crew;             // dynamic array
+    int         crewCount;
+    int         maxCrew;
+};
+
+class FlightCategory {
+    Flight** flights;             // dynamic array of flights
+    int      flightCount;
+    int      maxFlights;
+};
+
+class Domestic    : public FlightCategory { };
+class International : public FlightCategory { };
+class Charter     : public FlightCategory {
+    float flatRatePerFlight;
+};
+</pre>
+</div>
+
+<div class="ablock">
+<h3>Q1(b) — Constructors</h3>
+<pre>
+// ── Passenger ──────────────────────────────────────────
+Passenger::Passenger() {
+    passengerID = 0;
+    strcpy(name, "Unknown");
+    strcpy(ticketClass, "Economy");
+    ticketPrice = 0.0f;
+}
+Passenger::Passenger(int id, const char* n, const char* cls, float price) {
+    passengerID = id;
+    strcpy(name, n);
+    strcpy(ticketClass, cls);
+    ticketPrice = price;
+}
+
+// ── CrewMember ─────────────────────────────────────────
+CrewMember::CrewMember() {
+    staffID = 0;
+    strcpy(name, "Unknown");
+    hoursWorked = 0.0f;
+    hourlyRate  = 0.0f;
+}
+CrewMember::CrewMember(int id, const char* n, float hrs, float rate) {
+    staffID     = id;
+    strcpy(name, n);
+    hoursWorked = hrs;
+    hourlyRate  = rate;
+}
+
+// ── Flight ─────────────────────────────────────────────
+Flight::Flight() {
+    strcpy(flightNumber, "0000");
+    strcpy(source,      "None");
+    strcpy(destination, "None");
+    strcpy(departureTime, "00:00");
+    maxPassengers = 10;
+    passengerCount = 0;
+    passengers = new Passenger*[maxPassengers];
+    maxCrew    = 5;
+    crewCount  = 0;
+    crew       = new CrewMember*[maxCrew];
+}
+Flight::Flight(const char* fn, const char* src, const char* dst,
+               const char* dep, int maxP, int maxC) {
+    strcpy(flightNumber, fn);
+    strcpy(source,  src);
+    strcpy(destination, dst);
+    strcpy(departureTime, dep);
+    maxPassengers  = maxP;
+    passengerCount = 0;
+    passengers     = new Passenger*[maxPassengers];
+    maxCrew   = maxC;
+    crewCount = 0;
+    crew      = new CrewMember*[maxCrew];
+}
+
+// ── FlightCategory ─────────────────────────────────────
+FlightCategory::FlightCategory() {
+    maxFlights   = 10;
+    flightCount  = 0;
+    flights      = new Flight*[maxFlights];
+}
+FlightCategory::FlightCategory(int max) {
+    maxFlights  = max;
+    flightCount = 0;
+    flights     = new Flight*[maxFlights];
+}
+
+// Domestic, International, Charter inherit these
+Charter::Charter(int max, float rate)
+    : FlightCategory(max), flatRatePerFlight(rate) { }
+</pre>
+</div>
+
+<div class="ablock">
+<h3>Q1(c) — Destructors (Cascading Removal)</h3>
+<pre>
+// When a flight is cancelled — remove all passengers
+Flight::~Flight() {
+    for (int i = 0; i &lt; passengerCount; i++) {
+        delete passengers[i];
+        passengers[i] = nullptr;
+    }
+    delete[] passengers;
+    for (int i = 0; i &lt; crewCount; i++) {
+        delete crew[i];
+        crew[i] = nullptr;
+    }
+    delete[] crew;
+}
+
+// When a category is discontinued — remove all flights
+FlightCategory::~FlightCategory() {
+    for (int i = 0; i &lt; flightCount; i++) {
+        delete flights[i];       // calls Flight::~Flight()
+        flights[i] = nullptr;
+    }
+    delete[] flights;
+}
+</pre>
+<div class="note">The cascade works automatically: deleting a <code>FlightCategory</code> triggers each <code>Flight</code> destructor, which in turn deletes all <code>Passenger</code> and <code>CrewMember</code> objects. No passenger or crew member can outlive its flight.</div>
+</div>
+
+<div class="ablock">
+<h3>Q1(d) — ViewTotalPayroll()</h3>
+<pre>
+float Flight::ViewTotalPayroll() {
+    float total = 0.0f;
+    for (int i = 0; i &lt; crewCount; i++) {
+        total += crew[i]-&gt;hoursWorked * crew[i]-&gt;hourlyRate;
+    }
+    cout &lt;&lt; "Total crew payroll for flight " &lt;&lt; flightNumber
+         &lt;&lt; ": PKR " &lt;&lt; total &lt;&lt; endl;
+    return total;
+}
+</pre>
+</div>
+
+<div class="ablock">
+<h3>Q1(e) — Revenue Reports (Polymorphism)</h3>
+<pre>
+// Base class declares virtual report
+class FlightCategory {
+public:
+    virtual void RevenueReport() = 0;  // pure virtual
+    float getTotalRevenue() {
+        float total = 0;
+        for (int i = 0; i &lt; flightCount; i++)
+            for (int j = 0; j &lt; flights[i]-&gt;passengerCount; j++)
+                total += flights[i]-&gt;passengers[j]-&gt;ticketPrice;
+        return total;
+    }
+    float getTotalPayroll() {
+        float total = 0;
+        for (int i = 0; i &lt; flightCount; i++)
+            total += flights[i]-&gt;ViewTotalPayroll();
+        return total;
+    }
+};
+
+void Domestic::RevenueReport() {
+    float rev = getTotalRevenue();
+    float net = rev - (rev * 0.10f);
+    cout &lt;&lt; "[Domestic] Net Revenue: PKR " &lt;&lt; net &lt;&lt; endl;
+}
+
+void International::RevenueReport() {
+    float rev      = getTotalRevenue();
+    int   totalPax = 0;
+    for (int i = 0; i &lt; flightCount; i++)
+        totalPax += flights[i]-&gt;passengerCount;
+    float net = rev + (totalPax * 5000.0f);
+    cout &lt;&lt; "[International] Net Revenue: PKR " &lt;&lt; net &lt;&lt; endl;
+}
+
+void Charter::RevenueReport() {
+    float gross  = flightCount * flatRatePerFlight;
+    float net    = gross - getTotalPayroll();
+    cout &lt;&lt; "[Charter] Net Revenue: PKR " &lt;&lt; net &lt;&lt; endl;
+}
+</pre>
+</div>
+
+<div class="ablock">
+<h3>Q2(a) — Diamond Problem Analysis</h3>
+<div class="result">YES — the code suffers from the Diamond Problem.</div>
+<p style="margin:8px 0"><b>Justification:</b></p>
+<ul>
+  <li><code>Car</code>, <code>Truck</code>, and <code>Bike</code> all inherit from <code>Vehicle</code> (single inheritance).</li>
+  <li><code>HybridVan</code> inherits from <code>Car</code>, <code>Truck</code>, and <code>Bike</code>.</li>
+  <li>This means <code>HybridVan</code> receives <b>three copies</b> of <code>Vehicle</code>'s members — one through each of Car, Truck, Bike.</li>
+  <li>When <code>hv.start(60)</code> is called, the compiler cannot determine which <code>start(int)</code> to use — from Truck's <code>Vehicle</code> or Bike's <code>Vehicle</code>. This is <b>ambiguous</b> and causes a compile error.</li>
+  <li>Additionally, <code>int load</code> exists in both <code>Truck</code> and <code>HybridVan</code>, causing a <b>name shadowing</b> issue.</li>
+</ul>
+
+<h3 style="margin-top:12px">Q2(b) — Resolution using Virtual Inheritance</h3>
+<pre>
+class Vehicle {
+public:
+    virtual void start(int speed) { cout &lt;&lt; "Vehicle start\n"; }
+};
+
+class Car : virtual public Vehicle {
+public:
+    void start() { cout &lt;&lt; "Car start (no param)\n"; }
+};
+
+class Truck : virtual public Vehicle {
+    int load;
+public:
+    void start(int speed) { cout &lt;&lt; "Truck start\n"; }
+};
+
+class Bike : virtual public Vehicle {
+public:
+    void start(int speed) { cout &lt;&lt; "Bike start\n"; }
+};
+
+class HybridVan : public Car, protected Truck, public Bike {
+public:
+    int load;   // HybridVan's own load, shadows Truck::load
+    // Explicitly disambiguate:
+    void start(int speed) {
+        Bike::start(speed);   // choose one base explicitly
+    }
+};
+
+int main() {
+    Vehicle v;
+    v.start(60);
+
+    HybridVan hv;
+    hv.start(60);   // now unambiguous via override
+}
+</pre>
+<div class="note">With <code>virtual public Vehicle</code>, only ONE copy of <code>Vehicle</code> exists in <code>HybridVan</code>. The explicit <code>start(int)</code> override in <code>HybridVan</code> removes the remaining call ambiguity between <code>Truck::start</code> and <code>Bike::start</code>.</div>
+</div>
+
+<div class="ablock">
+<h3>Q3 — True / False Answers</h3>
+<table class="tf">
+  <tr><th>Part</th><th>Answer</th><th>Explanation</th></tr>
+  <tr><td>(a)</td><td><b>TRUE</b></td><td>Virtual destructors are essential for correct cleanup when deleting through base pointers.</td></tr>
+  <tr><td>(b)</td><td><b>FALSE</b></td><td>Function overloading is resolved at <i>compile time</i> (static dispatch). Runtime dispatch applies to virtual functions.</td></tr>
+  <tr><td>(c)</td><td><b>FALSE</b></td><td>A class can have at most <b>one destructor</b>. It takes no parameters and cannot be overloaded.</td></tr>
+  <tr><td>(d)</td><td><b>FALSE</b></td><td>A <code>const</code> member function cannot call a non-<code>const</code> member function — doing so would potentially modify the object.</td></tr>
+  <tr><td>(e)</td><td><b>TRUE</b></td><td>If no base constructor is explicitly called, the compiler inserts a call to the base default constructor automatically.</td></tr>
+</table>
+</div>
+
+
+<!-- ══════════════════════════════════════════════
+     PAPER 2 SOLUTIONS
+══════════════════════════════════════════════ -->
+<hr class="paper-sep">
+<div class="paper-head">PAPER 2 (Set 2) — Solutions</div>
+
+<div class="ablock">
+<h3>Q1(a) — Overloading vs Overriding</h3>
+<p><b>Function Overloading:</b> Same function name, different parameter list, in the <i>same class</i>. Resolved at compile time.</p>
+<pre>void print(int x);   void print(float x);   // overloading in same class</pre>
+<p><b>Function Overriding:</b> Same function name and signature in a <i>base and derived class</i>. Function must be <code>virtual</code>. Resolved at runtime.</p>
+<pre>
+class Base  { public: virtual void show() { } };
+class Derived : public Base { public: void show() override { } };
+</pre>
+</div>
+
+<div class="ablock">
+<h3>Q1(b) — Static + const Member Function</h3>
+<div class="result">FALSE — a static member function CANNOT be const.</div>
+<p>A <code>const</code> modifier on a member function means "this function will not modify <code>*this</code>". Static member functions have no <code>this</code> pointer at all — they operate at class scope, not object scope. Therefore the <code>const</code> qualifier is meaningless and the compiler rejects it.</p>
+</div>
+
+<div class="ablock">
+<h3>Q1(c) — Virtual Inheritance and Diamond Problem</h3>
+<p>Without virtual inheritance, a class inheriting from two classes that share a common base gets <b>two copies</b> of that base, causing ambiguity. With <code>virtual</code> inheritance, both intermediate classes agree to <b>share a single instance</b> of the grandparent. The compiler inserts a virtual base pointer (vbptr) in each intermediate class that redirects to the single shared grandparent sub-object, eliminating duplication and ambiguity.</p>
+</div>
+
+<div class="ablock">
+<h3>Q1(d) — Constructor / Destructor Order</h3>
+<pre>class P { };   class Q : public P { };   class R : public Q { };
+int main() { R r1; }</pre>
+<div class="result">
+Constructor order:  P() → Q() → R()<br>
+Destructor order:   ~R() → ~Q() → ~P()
+</div>
+<p>Constructors run from the topmost base down to the most-derived class. Destructors run in exact reverse order.</p>
+</div>
+
+<div class="ablock">
+<h3>Q1(e) — Access Problem via Private Inheritance</h3>
+<div class="result">YES — there is a problem. <code>val</code> is inaccessible in Z.</div>
+<p>When <code>Y</code> inherits <code>X</code> as <code>private</code>, all public and protected members of <code>X</code> become <b>private</b> in <code>Y</code>. <code>Z</code> inheriting <code>Y</code> publicly cannot access <code>val</code> because private members of <code>Y</code> are not inherited.</p>
+<p><b>Resolution 1:</b> Change <code>Y</code>'s inheritance to <code>protected</code> or <code>public</code>.<br>
+<b>Resolution 2:</b> Add a protected getter in <code>Y</code> that exposes <code>val</code>.</p>
+<pre>
+class Y : protected X { };   // val becomes protected in Y → accessible in Z
+</pre>
+</div>
+
+<div class="ablock">
+<h3>Q2 — University Course Management System</h3>
+<div class="step">Q2(a) — Person class</div>
+<pre>
+class Person {
+protected:
+    char  name[50];
+    int   age;
+    char  CNIC[16];
+public:
+    Person(const char* n, int a, const char* cnic) {
+        strcpy(name, n);
+        age = a;
+        strcpy(CNIC, cnic);
+    }
+};
+</pre>
+
+<div class="step">Q2(b) — Student class</div>
+<pre>
+class Student : public Person {
+protected:
+    int    studentID;
+    float  GPA;
+    char** courses;      // dynamic array of course name strings
+    int    courseCount;
+    int    maxCourses;
+public:
+    Student(const char* n, int a, const char* cnic,
+            int id, float gpa, int maxC)
+        : Person(n, a, cnic), studentID(id), GPA(gpa),
+          courseCount(0), maxCourses(maxC) {
+        courses = new char*[maxCourses];
+        for (int i = 0; i &lt; maxCourses; i++)
+            courses[i] = nullptr;
+    }
+
+    ~Student() {
+        for (int i = 0; i &lt; courseCount; i++)
+            delete[] courses[i];
+        delete[] courses;
+    }
+
+    void EnrollCourse(const char* courseName) {
+        if (courseCount &lt; maxCourses) {
+            courses[courseCount] = new char[strlen(courseName) + 1];
+            strcpy(courses[courseCount], courseName);
+            courseCount++;
+        } else {
+            cout &lt;&lt; "Enrollment full." &lt;&lt; endl;
+        }
+    }
+};
+</pre>
+
+<div class="step">Q2(c) — Instructor class</div>
+<pre>
+class Instructor : public Person {
+protected:
+    int    employeeID;
+    char   department[40];
+    bool   isTenured;
+    int    yearsOfService;
+public:
+    Instructor(const char* n, int a, const char* cnic,
+               int eid, const char* dept, int yos)
+        : Person(n, a, cnic), employeeID(eid),
+          isTenured(false), yearsOfService(yos) {
+        strcpy(department, dept);
+    }
+
+    void AssignTenure() {
+        if (yearsOfService &gt; 5) {
+            isTenured = true;
+            cout &lt;&lt; name &lt;&lt; " is now tenured." &lt;&lt; endl;
+        } else {
+            cout &lt;&lt; "Not eligible for tenure." &lt;&lt; endl;
+        }
+    }
+};
+</pre>
+
+<div class="step">Q2(d) — TeachingAssistant (multiple inheritance)</div>
+<pre>
+class TeachingAssistant : public Student, public Instructor {
+public:
+    TeachingAssistant(const char* n, int a, const char* cnic,
+                      int sid, float gpa, int maxC,
+                      int eid, const char* dept, int yos)
+        // Person is a shared base — call it explicitly once
+        : Student(n, a, cnic, sid, gpa, maxC),
+          Instructor(n, a, cnic, eid, dept, yos) { }
+
+    void ShowProfile() {
+        // Disambiguate name — both Student and Instructor inherit it
+        cout &lt;&lt; "Name: "       &lt;&lt; Student::name      &lt;&lt; endl;
+        cout &lt;&lt; "Student ID: " &lt;&lt; studentID          &lt;&lt; endl;
+        cout &lt;&lt; "GPA: "        &lt;&lt; GPA                &lt;&lt; endl;
+        cout &lt;&lt; "Dept: "       &lt;&lt; department         &lt;&lt; endl;
+        cout &lt;&lt; "Tenured: "    &lt;&lt; (isTenured ? "Yes" : "No") &lt;&lt; endl;
+    }
+};
+</pre>
+<div class="note">To avoid further ambiguity from the shared <code>Person</code> base, in a real implementation both <code>Student</code> and <code>Instructor</code> should inherit <code>Person</code> with <code>virtual public</code>. This is the Diamond Problem again — resolve identically to Paper 1 Q2.</div>
+</div>
+
+<div class="ablock">
+<h3>Q3 — TastyBite Food Delivery Platform</h3>
+<div class="step">Q3(a,b) — MenuItem hierarchy with polymorphism</div>
+<pre>
+class MenuItem {
+protected:
+    char  name[40];
+    float basePrice;
+    char  category[30];
+    static const float GST = 0.07f;
+public:
+    MenuItem(const char* n, float p, const char* cat) {
+        strcpy(name, n);  basePrice = p;  strcpy(category, cat);
+    }
+    virtual float calculatePrice() {
+        return basePrice + basePrice * GST;
+    }
+    friend void ApplyDiscount(MenuItem& item, float percent);
+};
+
+class FoodItem : public MenuItem {
+    int calorieCount;
+public:
+    FoodItem(const char* n, float p, const char* cat, int cal)
+        : MenuItem(n, p, cat), calorieCount(cal) { }
+
+    float calculatePrice() override {
+        return basePrice + basePrice * GST;   // base + 7% GST
+    }
+};
+
+class DrinkItem : public MenuItem {
+    bool isAerated;
+public:
+    DrinkItem(const char* n, float p, const char* cat, bool aer)
+        : MenuItem(n, p, cat), isAerated(aer) { }
+
+    float calculatePrice() override {
+        float price = basePrice + basePrice * GST;
+        if (isAerated) price += 20.0f;   // aerated surcharge
+        return price;
+    }
+};
+</pre>
+
+<div class="step">Q3(c) — Friend Function</div>
+<pre>
+void ApplyDiscount(MenuItem& item, float percent) {
+    // accesses private basePrice directly via friend
+    item.basePrice -= item.basePrice * (percent / 100.0f);
+    cout &lt;&lt; "Discount applied. New base price: " &lt;&lt; item.basePrice &lt;&lt; endl;
+}
+</pre>
+
+<div class="step">Q3(d) — Friend Class</div>
+<pre>
+class Restaurant;   // forward declaration
+
+class PlatformAudit {
+public:
+    void GenerateSummary(Restaurant& r);   // defined after Restaurant
+};
+
+class Restaurant {
+    MenuItem** items;
+    int        itemCount;
+    int        maxItems;
+    float      deliveryFee;
+    float      totalRevenue;
+    static const float COMMISSION = 0.10f;
+    friend class PlatformAudit;   // grant access
+public:
+    Restaurant(int maxI, float fee)
+        : itemCount(0), maxItems(maxI),
+          deliveryFee(fee), totalRevenue(0) {
+        items = new MenuItem*[maxItems];
+    }
+    ~Restaurant() {
+        for (int i = 0; i &lt; itemCount; i++) delete items[i];
+        delete[] items;
+    }
+    void addItem(MenuItem* item) {
+        if (itemCount &lt; maxItems) items[itemCount++] = item;
+    }
+    float calculateOrderCost() {
+        float total = deliveryFee;
+        for (int i = 0; i &lt; itemCount; i++)
+            total += items[i]-&gt;calculatePrice();
+        totalRevenue += total;
+        return total;
+    }
+};
+
+void PlatformAudit::GenerateSummary(Restaurant& r) {
+    // access private members directly
+    cout &lt;&lt; "Total Revenue: "    &lt;&lt; r.totalRevenue &lt;&lt; endl;
+    cout &lt;&lt; "Platform Commission: "
+         &lt;&lt; r.totalRevenue * Restaurant::COMMISSION &lt;&lt; endl;
+    cout &lt;&lt; "Restaurant Earnings: "
+         &lt;&lt; r.totalRevenue * (1 - Restaurant::COMMISSION) &lt;&lt; endl;
+}
+</pre>
+</div>
+
+
+<!-- ══════════════════════════════════════════════
+     PAPER 3 SOLUTIONS
+══════════════════════════════════════════════ -->
+<hr class="paper-sep">
+<div class="paper-head">PAPER 3 (Set 3) — Solutions</div>
+
+<div class="ablock">
+<h3>Q1(a) — Class Identification</h3>
+<pre>
+class Patient {
+    int  patientID;
+    char name[50];
+    char admissionDate[12];
+    float billAmount;
+};
+
+class Doctor {
+    int   doctorID;
+    char  name[50];
+    char  specialization[40];
+    float hoursWorked;
+    float hourlyRate;
+};
+
+class Ward {
+    char     wardCode[5];
+    char     wardType[30];
+    int      capacity;
+    int      currentOccupancy;
+    Patient** patients;
+    int       patientCount;
+    int       maxPatients;
+    Doctor**  doctors;
+    int       doctorCount;
+    int       maxDoctors;
+};
+
+class Division {
+    Ward**  wards;
+    int     wardCount;
+    int     maxWards;
+};
+
+class General     : public Division { };
+class Specialist  : public Division { };
+class Emergency   : public Division { };
+</pre>
+</div>
+
+<div class="ablock">
+<h3>Q1(b) — Constructors</h3>
+<pre>
+Patient::Patient()
+    : patientID(0), billAmount(0.0f) {
+    strcpy(name, "Unknown");
+    strcpy(admissionDate, "00/00/0000");
+}
+Patient::Patient(int id, const char* n, const char* date, float bill)
+    : patientID(id), billAmount(bill) {
+    strcpy(name, n);
+    strcpy(admissionDate, date);
+}
+
+Doctor::Doctor()
+    : doctorID(0), hoursWorked(0), hourlyRate(0) {
+    strcpy(name, "Unknown");
+    strcpy(specialization, "General");
+}
+Doctor::Doctor(int id, const char* n, const char* spec, float hrs, float rate)
+    : doctorID(id), hoursWorked(hrs), hourlyRate(rate) {
+    strcpy(name, n);
+    strcpy(specialization, spec);
+}
+
+Ward::Ward()
+    : capacity(20), currentOccupancy(0),
+      patientCount(0), maxPatients(20),
+      doctorCount(0), maxDoctors(5) {
+    strcpy(wardCode, "W000");
+    strcpy(wardType, "General");
+    patients = new Patient*[maxPatients];
+    doctors  = new Doctor*[maxDoctors];
+}
+Ward::Ward(const char* code, const char* type, int cap, int maxP, int maxD)
+    : capacity(cap), currentOccupancy(0),
+      patientCount(0), maxPatients(maxP),
+      doctorCount(0),  maxDoctors(maxD) {
+    strcpy(wardCode, code);
+    strcpy(wardType, type);
+    patients = new Patient*[maxPatients];
+    doctors  = new Doctor*[maxDoctors];
+}
+
+Division::Division()
+    : wardCount(0), maxWards(10) {
+    wards = new Ward*[maxWards];
+}
+Division::Division(int maxW)
+    : wardCount(0), maxWards(maxW) {
+    wards = new Ward*[maxWards];
+}
+</pre>
+</div>
+
+<div class="ablock">
+<h3>Q1(c) — Destructors (Cascading)</h3>
+<pre>
+Ward::~Ward() {
+    for (int i = 0; i &lt; patientCount; i++) {
+        delete patients[i];
+        patients[i] = nullptr;
+    }
+    delete[] patients;
+    for (int i = 0; i &lt; doctorCount; i++) {
+        delete doctors[i];
+        doctors[i] = nullptr;
+    }
+    delete[] doctors;
+}
+
+Division::~Division() {
+    for (int i = 0; i &lt; wardCount; i++) {
+        delete wards[i];    // triggers Ward::~Ward()
+        wards[i] = nullptr;
+    }
+    delete[] wards;
+}
+</pre>
+</div>
+
+<div class="ablock">
+<h3>Q1(d) — ViewDoctorCost()</h3>
+<pre>
+float Ward::ViewDoctorCost() {
+    float total = 0.0f;
+    for (int i = 0; i &lt; doctorCount; i++)
+        total += doctors[i]-&gt;hoursWorked * doctors[i]-&gt;hourlyRate;
+    cout &lt;&lt; "Doctor cost for ward " &lt;&lt; wardCode
+         &lt;&lt; ": PKR " &lt;&lt; total &lt;&lt; endl;
+    return total;
+}
+</pre>
+</div>
+
+<div class="ablock">
+<h3>Q1(e) — Billing Reports</h3>
+<pre>
+class Division {
+public:
+    virtual void BillingReport() = 0;
+    float getTotalBills() {
+        float total = 0;
+        for (int i = 0; i &lt; wardCount; i++)
+            for (int j = 0; j &lt; wards[i]-&gt;patientCount; j++)
+                total += wards[i]-&gt;patients[j]-&gt;billAmount;
+        return total;
+    }
+    float getTotalDoctorCost() {
+        float total = 0;
+        for (int i = 0; i &lt; wardCount; i++)
+            total += wards[i]-&gt;ViewDoctorCost();
+        return total;
+    }
+    int getTotalPatients() {
+        int total = 0;
+        for (int i = 0; i &lt; wardCount; i++)
+            total += wards[i]-&gt;patientCount;
+        return total;
+    }
+};
+
+void General::BillingReport() {
+    float bills = getTotalBills();
+    float net   = bills - (bills * 0.15f);
+    cout &lt;&lt; "[General] Net Revenue after subsidy: PKR " &lt;&lt; net &lt;&lt; endl;
+}
+
+void Specialist::BillingReport() {
+    float bills = getTotalBills();
+    int   pax   = getTotalPatients();
+    float net   = bills + (pax * 3000.0f);
+    cout &lt;&lt; "[Specialist] Net Revenue: PKR " &lt;&lt; net &lt;&lt; endl;
+}
+
+void Emergency::BillingReport() {
+    float bills   = getTotalBills();
+    float surcharge = bills * 0.20f;
+    float net     = bills + surcharge - getTotalDoctorCost();
+    cout &lt;&lt; "[Emergency] Net Revenue: PKR " &lt;&lt; net &lt;&lt; endl;
+}
+</pre>
+</div>
+
+<div class="ablock">
+<h3>Q2(a) — Problems Identified</h3>
+<div class="result">Problem 1: Diamond Problem<br>Problem 2: Call ambiguity for speak(int)<br>Problem 3: Duplicate data member 'lives'</div>
+<ol>
+  <li><b>Diamond Problem:</b> <code>Dog</code>, <code>Cat</code>, <code>Parrot</code> all inherit <code>Animal</code> without virtual. <code>Hybrid</code> gets three copies of <code>Animal</code>.</li>
+  <li><b>Ambiguity:</b> <code>hv.speak(5)</code> is ambiguous — both <code>Cat::speak(int)</code> and <code>Parrot::speak(int)</code> are candidates.</li>
+  <li><b>Data member conflict:</b> <code>int lives</code> exists in both <code>Cat</code> and <code>Hybrid</code>. Hybrid's <code>lives</code> shadows Cat's, which may not be intended.</li>
+</ol>
+
+<h3 style="margin-top:12px">Q2(b) — Resolution</h3>
+<pre>
+class Animal {
+public:
+    virtual void speak(int volume) { cout &lt;&lt; "Animal\n"; }
+};
+
+class Dog : virtual public Animal {
+public:
+    void speak() { cout &lt;&lt; "Dog bark\n"; }  // different signature — OK
+};
+
+class Cat : virtual public Animal {
+    int lives;
+public:
+    void speak(int volume) { cout &lt;&lt; "Cat meow\n"; }
+};
+
+class Parrot : virtual public Animal {
+public:
+    void speak(int volume) { cout &lt;&lt; "Parrot squawk\n"; }
+};
+
+class Hybrid : public Dog, public Cat, protected Parrot {
+public:
+    // Resolve data member conflict explicitly:
+    // Remove 'int lives' here OR rename it
+    // Resolve speak(int) ambiguity by overriding:
+    void speak(int volume) override {
+        Cat::speak(volume);   // or Parrot::speak(volume) — choose one
+    }
+};
+
+int main() {
+    Animal a;
+    a.speak(5);    // unambiguous
+
+    Hybrid h;
+    h.speak(5);    // now calls Hybrid::speak explicitly
+}
+</pre>
+</div>
+
+<div class="ablock">
+<h3>Q3 — True / False Answers</h3>
+<table class="tf">
+  <tr><th>Part</th><th>Answer</th><th>Explanation</th></tr>
+  <tr><td>(a)</td><td><b>FALSE</b></td><td>A pure virtual function declared as <code>= 0</code> need NOT be defined in the base class. It is intentionally left without a body to force derived classes to implement it.</td></tr>
+  <tr><td>(b)</td><td><b>FALSE</b></td><td>Static member functions have no <code>this</code> pointer. They operate at class level, not on an object instance.</td></tr>
+  <tr><td>(c)</td><td><b>FALSE</b></td><td>Operator overloading cannot change an operator's precedence, associativity, or arity in C++. These are fixed by the language standard.</td></tr>
+  <tr><td>(d)</td><td><b>TRUE</b></td><td><code>const</code> members and reference members <i>must</i> be initialized via member initialization list — they cannot be assigned in the constructor body.</td></tr>
+  <tr><td>(e)</td><td><b>TRUE</b></td><td>If a base class destructor is non-virtual, <code>delete ptr</code> where <code>ptr</code> is a <code>Base*</code> pointing to a <code>Derived</code> object only calls <code>~Base()</code>, skipping <code>~Derived()</code>. This is undefined behaviour and a resource leak.</td></tr>
+</table>
+</div>
+
+<hr style="margin:30px 0;border-color:#ccc">
+<p style="text-align:center;font-size:11pt;color:#888;font-style:italic">OOP Sessional-II Practice Papers — Complete Solutions — Sets 1, 2, 3 — NUCES Karachi</p>
+</body>
+</html>
